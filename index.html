@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Kembang Api KRIS AI — Langit Tahun Baru</title>
+<meta name="theme-color" content="#05070f">
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:#05070f;color:#dbe7ff;font-family:ui-rounded,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow:hidden;display:flex;flex-direction:column}
+header{padding:calc(10px + env(safe-area-inset-top)) 16px 8px;display:flex;align-items:center;gap:12px;background:linear-gradient(180deg,#0a1230,#05070f)}
+.logo{width:40px;height:40px;border-radius:12px;background:linear-gradient(135deg,#22d3ee,#2563eb 55%,#7c3aed);display:grid;place-items:center;flex:none;box-shadow:0 4px 18px #2563eb66}
+.logo svg{width:24px;height:24px}
+header>div:nth-child(2){min-width:0}
+h1{font-size:15.5px;letter-spacing:.2px;white-space:nowrap}
+h1 span{background:linear-gradient(90deg,#67e8f9,#93c5fd,#c4b5fd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{font-size:11px;color:#8fa3c8;margin-top:1px;white-space:nowrap}
+#sound{margin-left:auto;flex:none;background:#131f3a;color:#c9d9f6;border:1px solid #22345c;padding:8px 11px;font-size:11.5px}
+#sound[aria-pressed="true"]{background:linear-gradient(90deg,#0891b2,#2563eb);color:#fff;border-color:transparent;box-shadow:0 4px 16px #2563eb55}
+#sound .waves{display:none}
+#sound[aria-pressed="true"] .waves{display:block}
+#sound[aria-pressed="true"] .mute{display:none}
+#stage{position:relative;flex:1;min-height:0}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:manipulation}
+#hint{position:absolute;left:0;right:0;bottom:10px;text-align:center;font-size:12px;color:#a9bde0;text-shadow:0 1px 6px #000;pointer-events:none;transition:opacity .6s}
+#code{flex:none;height:31dvh;background:#070b16;border-top:1px solid #16233f;display:flex;flex-direction:column;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+#codebar{display:flex;align-items:center;gap:8px;padding:7px 12px;border-bottom:1px solid #101a30;font-size:11.5px;color:#7d93bd;white-space:nowrap;overflow:hidden}
+#codebar .dot{width:8px;height:8px;border-radius:50%;background:#34d399;flex:none;box-shadow:0 0 8px #34d399}
+#phase{color:#67e8f9}
+#glyphs{margin-left:auto;color:#5b6f96}
+#lines{flex:1;overflow:hidden;padding:6px 0;font-size:11.5px;line-height:1.55}
+.row{display:flex;gap:10px;padding:0 12px;color:#93a7cc;white-space:pre}
+.row .no{width:26px;text-align:right;color:#3d4f73;flex:none}
+.row.active{background:#0d2b1e;color:#d7ffe9}
+.row.active .no{color:#34d399}
+.kw{color:#c4b5fd}.fn{color:#67e8f9}.num{color:#fbbf24}.str{color:#86efac}.cm{color:#54678a;font-style:italic}
+footer{flex:none;display:flex;align-items:center;gap:10px;padding:10px 14px calc(10px + env(safe-area-inset-bottom));background:#070b16;border-top:1px solid #101a30}
+button{font:inherit;font-size:13px;font-weight:600;border:0;border-radius:999px;padding:10px 16px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+button svg{width:15px;height:15px}
+#launch{background:linear-gradient(90deg,#0891b2,#2563eb);color:#fff;box-shadow:0 4px 16px #2563eb55}
+#finale{background:#131f3a;color:#c9d9f6}
+button:active{transform:scale(.97)}
+.credit{margin-left:auto;font-size:10.5px;color:#5b6f96;text-align:right;line-height:1.4}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/><circle cx="12" cy="12" r="2.4" fill="#fff" stroke="none"/></svg></div>
+  <div>
+    <h1>Kembang Api <span>KRIS AI</span></h1>
+    <div class="sub">Langit tahun baru, ribuan glyph</div>
+  </div>
+  <button id="sound" type="button" aria-pressed="true" aria-label="Suara kembang api nyala, ketuk untuk mematikan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M11 5 6 9H3v6h3l5 4z" fill="currentColor" stroke="none"/><path class="waves" d="M15.5 8.5a5 5 0 0 1 0 7M18.4 5.6a9 9 0 0 1 0 12.8"/><path class="mute" d="m16 9 5 6M21 9l-5 6"/></svg><span id="soundLabel">Suara Nyala</span></button>
+</header>
+
+<div id="stage">
+  <canvas id="sky"></canvas>
+  <div id="hint">Ketuk langitnya buat meluncurkan roket + menyalakan suara</div>
+</div>
+
+<section id="code">
+  <div id="codebar"><span class="dot"></span><span>kembang_api.py</span><span>›</span><span id="phase">roket naik</span><span id="glyphs">0 glyph hidup</span></div>
+  <div id="lines"></div>
+</section>
+
+<footer>
+  <button id="launch"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 15c-1.5 1.2-2 5-2 5s3.8-.5 5-2M14 4c3-2 7-2 7-2s0 4-2 7l-8 8c-2.5.5-5-2-4.5-4.5L14 4z"/><circle cx="15" cy="9" r="2"/></svg>Luncurkan</button>
+  <button id="finale"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5L18 18M18 6l-2.5 2.5M8.5 15.5L6 18"/></svg>Finale</button>
+  <div class="credit">Dibuat oleh Didi Purnomo<br>Mahasiswa Informatika, UIN K.H. Abdurrahman Wahid Pekalongan</div>
+</footer>
+
+<script>
+"use strict";
+const canvas=document.getElementById("sky"),ctx=canvas.getContext("2d");
+const stage=document.getElementById("stage"),hint=document.getElementById("hint");
+const phaseEl=document.getElementById("phase"),glyphEl=document.getElementById("glyphs"),linesEl=document.getElementById("lines");
+let W=0,H=0,DPR=1,stars=[],bridge=null;
+const GLYPHS="*+#x:.";
+const PALETTES=[
+ {name:"emas",colors:["#fff7d6","#ffe9a3","#f5c451","#d99a26","#9a6a1c"]},
+ {name:"perak",colors:["#ffffff","#e8eefc","#b9c8e8","#7f93bd","#4c5f85"]},
+ {name:"warna",colors:["#ffffff","#ffd166","#ff5d8f","#4cc9f0","#80ed99","#c77dff"]},
+ {name:"cyan",colors:["#e0fbff","#67e8f9","#22d3ee","#0891b2","#155e75"]}
+];
+let rockets=[],parts=[],frame=0,lastAuto=0,finaleUntil=0;
+
+// ---- suara kembang api: sintesis WebAudio, tanpa file audio ----
+// AudioContext baru dibuat/dijalankan setelah interaksi user pertama
+// (ketuk langit / tombol), sesuai kebijakan autoplay iOS Safari.
+let audioCtx=null,masterGain=null,noiseBuf=null,soundOn=true,lastHiss=0;
+const soundBtn=document.getElementById("sound"),soundLabel=document.getElementById("soundLabel");
+function ensureAudio(){
+ if(!soundOn)return;
+ try{
+  if(!audioCtx){
+   const AC=window.AudioContext||window.webkitAudioContext;
+   if(!AC)return;
+   audioCtx=new AC();
+   const comp=audioCtx.createDynamicsCompressor();
+   comp.threshold.value=-18;comp.ratio.value=8;
+   masterGain=audioCtx.createGain();masterGain.gain.value=.9;
+   masterGain.connect(comp);comp.connect(audioCtx.destination);
+   noiseBuf=audioCtx.createBuffer(1,audioCtx.sampleRate*2,audioCtx.sampleRate);
+   const d=noiseBuf.getChannelData(0);
+   for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+  }
+  if(audioCtx.state==="suspended")audioCtx.resume();
+ }catch(e){/* suara opsional, pertunjukan tetap jalan */}
+}
+function noiseSrc(){const s=audioCtx.createBufferSource();s.buffer=noiseBuf;s.loop=true;return s;}
+function hissRocket(){
+ if(!soundOn||!audioCtx||audioCtx.state!=="running")return;
+ const now=performance.now();
+ if(now-lastHiss<90)return; // finale rapat: jangan tumpuk desis
+ lastHiss=now;
+ const t=audioCtx.currentTime,dur=.75;
+ const src=noiseSrc(),bp=audioCtx.createBiquadFilter(),g=audioCtx.createGain();
+ bp.type="bandpass";bp.Q.value=1.1;
+ bp.frequency.setValueAtTime(550,t);
+ bp.frequency.exponentialRampToValueAtTime(2600,t+dur);
+ g.gain.setValueAtTime(0,t);
+ g.gain.linearRampToValueAtTime(.045,t+.12);
+ g.gain.exponentialRampToValueAtTime(.0001,t+dur);
+ src.connect(bp);bp.connect(g);g.connect(masterGain);
+ src.start(t,Math.random());src.stop(t+dur+.05);
+}
+function boomBurst(scale){ // scale 0..1 mengikuti ukuran ledakan
+ if(!soundOn||!audioCtx||audioCtx.state!=="running")return;
+ const t=audioCtx.currentTime,vol=.25+.75*scale;
+ // boom: sine rendah yang jatuh + noise lowpass
+ const osc=audioCtx.createOscillator(),og=audioCtx.createGain();
+ osc.type="sine";
+ osc.frequency.setValueAtTime(110+50*scale,t);
+ osc.frequency.exponentialRampToValueAtTime(34,t+.7);
+ og.gain.setValueAtTime(vol*.85,t);
+ og.gain.exponentialRampToValueAtTime(.0001,t+.9+.5*scale);
+ osc.connect(og);og.connect(masterGain);osc.start(t);osc.stop(t+1.5);
+ const src=noiseSrc(),lp=audioCtx.createBiquadFilter(),ng=audioCtx.createGain();
+ lp.type="lowpass";
+ lp.frequency.setValueAtTime(900+900*scale,t);
+ lp.frequency.exponentialRampToValueAtTime(90,t+.8);
+ ng.gain.setValueAtTime(vol*.55,t);
+ ng.gain.exponentialRampToValueAtTime(.0001,t+.85+.4*scale);
+ src.connect(lp);lp.connect(ng);ng.connect(masterGain);
+ src.start(t,Math.random());src.stop(t+1.4);
+ // crackle: letupan kecil acak sesudah ledakan, makin besar makin ramai
+ const pops=Math.round(14+30*scale);
+ for(let i=0;i<pops;i++){
+  const at=t+.12+Math.random()*(1.1+scale),pd=.015+Math.random()*.035;
+  const ps=noiseSrc(),hp=audioCtx.createBiquadFilter(),pg=audioCtx.createGain();
+  hp.type="highpass";hp.frequency.value=1800+Math.random()*2200;
+  const pv=(.02+Math.random()*.09)*vol*Math.max(.25,1-(at-t)/1.8);
+  pg.gain.setValueAtTime(pv,at);
+  pg.gain.exponentialRampToValueAtTime(.0001,at+pd);
+  ps.connect(hp);hp.connect(pg);pg.connect(masterGain);
+  ps.start(at,Math.random()*1.5);ps.stop(at+pd+.02);
+ }
+}
+soundBtn.addEventListener("click",()=>{
+ soundOn=!soundOn;
+ soundBtn.setAttribute("aria-pressed",String(soundOn));
+ soundBtn.setAttribute("aria-label",soundOn?"Suara kembang api nyala, ketuk untuk mematikan":"Suara kembang api mati, ketuk untuk menyalakan");
+ soundLabel.textContent=soundOn?"Suara Nyala":"Suara Mati";
+ if(soundOn){ensureAudio();if(masterGain)masterGain.gain.setTargetAtTime(.9,audioCtx.currentTime,.03);}
+ else if(masterGain&&audioCtx)masterGain.gain.setTargetAtTime(0,audioCtx.currentTime,.03);
+});
+
+function resize(){
+ DPR=Math.min(devicePixelRatio||1,2);
+ W=stage.clientWidth;H=stage.clientHeight;
+ canvas.width=W*DPR;canvas.height=H*DPR;
+ ctx.setTransform(DPR,0,0,DPR,0,0);
+ stars=Array.from({length:110},()=>({x:Math.random()*W,y:Math.random()*H*.72,r:Math.random()*1.1+.3,tw:Math.random()*6.28}));
+ buildBridge();
+}
+function buildBridge(){
+ const deckY=H*.86,towers=[.16,.5,.84].map(f=>f*W),topY=H*.60;
+ const pts=[];
+ const cable=(x0,y0,x1,y1,sag,n)=>{for(let i=0;i<=n;i++){const t=i/n;pts.push({x:x0+(x1-x0)*t,y:y0+(y1-y0)*t+Math.sin(t*Math.PI)*sag});}};
+ cable(0,deckY,towers[0],topY,H*.015,26);
+ cable(towers[0],topY,towers[1],topY,H*.10,44);
+ cable(towers[1],topY,towers[2],topY,H*.10,44);
+ cable(towers[2],topY,W,deckY,H*.015,26);
+ const hangers=[];
+ for(const p of pts){if(p.y<deckY-6&&Math.random()<.55)hangers.push(p);}
+ bridge={deckY,towers,topY,pts,hangers};
+}
+function drawBridge(t){
+ const b=bridge;if(!b)return;
+ ctx.save();
+ // water shimmer
+ for(let i=0;i<70;i++){
+   const y=b.deckY+6+((i*37)%Math.max(10,H-b.deckY-8));
+   const x=(i*53+Math.sin(t*.001+i)*8)%W;
+   ctx.fillStyle=`rgba(148,190,255,${.05+((i*7)%10)/90})`;
+   ctx.fillRect(x,y,10+((i*13)%22),1);
+ }
+ // deck
+ ctx.fillStyle="#8fb4e8";
+ for(let x=2;x<W;x+=5)ctx.fillRect(x,b.deckY,2.4,1.6);
+ ctx.fillStyle="rgba(120,160,220,.35)";ctx.fillRect(0,b.deckY+3,W,1);
+ // towers
+ for(const tx of b.towers){
+   ctx.fillStyle="#a9c6f2";
+   for(let y=b.topY;y<b.deckY;y+=5){ctx.fillRect(tx-4,y,1.8,2.6);ctx.fillRect(tx+2.4,y,1.8,2.6);}
+   ctx.fillStyle="#ff5d5d";
+   if(Math.sin(t*.004+tx)>-.2){ctx.beginPath();ctx.arc(tx,b.topY-3,2,0,6.29);ctx.fill();}
+ }
+ // cables + hangers as glyphs
+ ctx.font="7px ui-monospace,monospace";ctx.textAlign="center";
+ ctx.fillStyle="rgba(150,185,240,.8)";
+ for(const p of b.pts)ctx.fillText(".",p.x,p.y);
+ ctx.fillStyle="rgba(120,155,215,.4)";
+ for(const p of b.hangers){for(let y=p.y+4;y<b.deckY;y+=6)ctx.fillText(".",p.x,y);}
+ ctx.restore();
+}
+function launch(tx){
+ const x=tx??(W*.18+Math.random()*W*.64);
+ const targetY=H*(.20+Math.random()*.24);
+ rockets.push({x,y:H*.88,vy:-(H*.016+Math.random()*H*.005),targetY,pal:PALETTES[Math.floor(Math.random()*PALETTES.length)],wob:Math.random()*6.28});
+ hissRocket();
+ setPhase("roket naik");
+}
+function burst(r){
+ const kind=Math.random();
+ const n=kind<.3?260:kind<.65?190:150;
+ boomBurst(n/260);
+ const speed=H*(kind<.3?.0052:.0043);
+ for(let i=0;i<n;i++){
+   const a=(i/n)*Math.PI*2+Math.random()*.05;
+   const sp=speed*(.55+Math.random()*.55)*(kind>=.65?.8:1);
+   parts.push({x:r.x,y:r.targetY,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,decay:.004+Math.random()*.006,pal:r.pal,ci:Math.floor(Math.random()*2),g:GLYPHS[Math.floor(Math.random()*3)],trail:kind<.3});
+ }
+ // satellite colour shells inside
+ if(kind>=.3&&kind<.65){
+   for(let s=0;s<6;s++){
+     const sa=s/6*Math.PI*2,ox=Math.cos(sa)*H*.055,oy=Math.sin(sa)*H*.055;
+     const pal=PALETTES[2];
+     for(let i=0;i<36;i++){
+       const a=Math.random()*6.29,sp=H*.0009*(.4+Math.random()*.8);
+       parts.push({x:r.x+ox,y:r.targetY+oy,vx:Math.cos(a)*sp,vy:Math.sin(a)*sp,life:1,decay:.006+Math.random()*.006,pal,ci:2+Math.floor(Math.random()*4),g:"*",trail:false});
+     }
+   }
+ }
+ setPhase(kind<.3?"hujan emas":kind<.65?"bola warna":"bola perak");
+}
+function step(t){
+ frame++;
+ ctx.fillStyle="rgba(5,7,15,.30)";ctx.fillRect(0,0,W,H);
+ // stars
+ for(const s of stars){
+   ctx.globalAlpha=.35+.4*Math.abs(Math.sin(t*.001+s.tw));
+   ctx.fillStyle="#cfe2ff";ctx.fillRect(s.x,s.y,s.r,s.r);
+ }
+ ctx.globalAlpha=1;
+ drawBridge(t);
+ // auto show
+ const finale=t<finaleUntil;
+ if(t-lastAuto>(finale?260:1500)&&rockets.length<(finale?7:3)){launch();lastAuto=t;}
+ // rockets
+ ctx.font="10px ui-monospace,monospace";ctx.textAlign="center";
+ rockets=rockets.filter(r=>{
+   r.y+=r.vy;r.vy*=.995;r.x+=Math.sin(frame*.3+r.wob)*.5;
+   ctx.fillStyle="#ffe9a3";ctx.fillText("|",r.x,r.y);
+   ctx.fillStyle="rgba(255,190,90,.65)";ctx.fillText(":",r.x,r.y+9);ctx.fillText(".",r.x,r.y+17);
+   if(r.y<=r.targetY||r.vy>-1){burst(r);return false;}
+   return true;
+ });
+ // particles
+ const grav=H*.000012;
+ parts=parts.filter(p=>{
+   p.x+=p.vx;p.y+=p.vy;p.vy+=grav;p.vx*=.992;p.vy*=.996;p.life-=p.decay;
+   if(p.life<=0||p.y>H)return false;
+   const heat=p.life;
+   const idx=Math.min(p.pal.colors.length-1,p.ci+Math.floor((1-heat)*2.4));
+   ctx.globalAlpha=Math.min(1,heat*1.6);
+   ctx.fillStyle=p.pal.colors[idx];
+   ctx.font=(heat>.7?12:10)+"px ui-monospace,monospace";
+   ctx.fillText(heat>.55?p.g:heat>.28?".":":",p.x,p.y);
+   if(p.trail&&heat>.4){ctx.globalAlpha=heat*.35;ctx.fillText(".",p.x-p.vx*2.2,p.y-p.vy*2.2);}
+   return true;
+ });
+ ctx.globalAlpha=1;
+ if(frame%12===0)glyphEl.textContent=(parts.length+rockets.length*3).toLocaleString("id-ID")+" glyph hidup";
+ requestAnimationFrame(step);
+}
+
+// ---- code panel (original illustrative code, phases follow the show) ----
+const CODE=[
+ ["roket naik",[
+  'def luncurkan_roket(x, tinggi):',
+  '    roket = Roket(x=x, y=DEK_JEMBATAN)',
+  '    while roket.y > tinggi:',
+  '        roket.y -= kecepatan_awal * redaman',
+  '        roket.x += goyangan(frame) * 0.5',
+  '        gambar_glyph("|", roket.x, roket.y, EMAS)',
+  '    return ledakkan(roket)']],
+ ["bola warna",[
+  'def bola_warna(pusat, jari):',
+  '    """Bola kecil berwarna bangun di dalam bola besar."""',
+  '    for sudut in lingkaran(6):',
+  '        satelit = pusat + offset(sudut, jari * 0.35)',
+  '        for bintang in sebar(36):',
+  '            bintang.warna = pilih(PALET_WARNA)',
+  '            bintang.panas = 1.0']],
+ ["hujan emas",[
+  'def hujan_emas(pusat, jumlah=260):',
+  '    """Ribuan garis emas memenuhi bola, lalu jatuh."""',
+  '    for i in range(jumlah):',
+  '        arah = i / jumlah * TAU',
+  '        bintang = Bintang(pusat, arah, acak(0.55, 1.1))',
+  '        bintang.ekor = True',
+  '    terapkan_gravitasi(bintang, 0.42)']],
+ ["bola perak",[
+  'def bola_perak(pusat):',
+  '    for bintang in cincin(pusat, 150):',
+  '        bintang.panas = turun_perlahan(bintang.umur)',
+  '        warna = campur(PUTIH, PERAK, 1 - bintang.panas)',
+  '        gambar_glyph("*", bintang.x, bintang.y, warna)']],
+ ["mendingin",[
+  'def warna_dari_panas(panas, palet):',
+  '    """Inti putih, badan emas, bara merah di ujung."""',
+  '    if panas > 0.7: return palet[0]',
+  '    if panas > 0.35: return palet[2]',
+  '    return palet[-1]  # yang jauh lebih redup']],
+ ["render",[
+  'def render_frame(langit, jembatan):',
+  '    langit.pudar(alpha=0.30)  # jejak cahaya',
+  '    jembatan.gambar_kabel(glyph=".")',
+  '    for roket in roket_aktif: roket.langkah()',
+  '    for bintang in bintang_hidup: bintang.jatuh()',
+  '    return langit.baris']]
+];
+let codeTimer=null,lineIdx=0,currentPhase="";
+function esc(s){return s.replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function hl(s){
+ return esc(s)
+  .replace(/(&quot;.*?&quot;|".*?")/g,'<span class="str">$1</span>')
+  .replace(/\b(def|return|while|for|in|if|True|False)\b/g,'<span class="kw">$1</span>')
+  .replace(/\b(\d+\.?\d*)\b/g,'<span class="num">$1</span>')
+  .replace(/(#.*)$/,'<span class="cm">$1</span>');
+}
+function setPhase(name){
+ if(name===currentPhase)return;
+ currentPhase=name;phaseEl.textContent=name;
+ const block=(CODE.find(c=>c[0]===name)||CODE[0])[1];
+ const startNo=1+Math.floor(Math.random()*160);
+ linesEl.innerHTML=block.map((l,i)=>`<div class="row"><span class="no">${startNo+i}</span><span>${hl(l)}</span></div>`).join("");
+ lineIdx=0;
+ clearInterval(codeTimer);
+ const rows=linesEl.children;
+ const tick=()=>{for(const r of rows)r.classList.remove("active");if(rows[lineIdx])rows[lineIdx].classList.add("active");lineIdx=(lineIdx+1)%rows.length;};
+ tick();codeTimer=setInterval(tick,420);
+}
+
+stage.addEventListener("pointerdown",e=>{
+ ensureAudio();
+ const r=stage.getBoundingClientRect();
+ launch(e.clientX-r.left);hint.style.opacity="0";
+});
+document.getElementById("launch").addEventListener("click",()=>{ensureAudio();launch();launch();});
+document.getElementById("finale").addEventListener("click",()=>{ensureAudio();finaleUntil=performance.now()+9000;setPhase("render");});
+addEventListener("resize",resize);
+resize();
+ctx.fillStyle="#05070f";ctx.fillRect(0,0,W,H);
+setPhase("roket naik");
+launch(W*.5);setTimeout(()=>launch(W*.28),500);setTimeout(()=>launch(W*.72),1000);
+requestAnimationFrame(step);
+</script>
+</body>
+</html>
